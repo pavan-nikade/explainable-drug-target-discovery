@@ -1,0 +1,15 @@
+{
+  "seed": 13,
+  "dim": 64,
+  "num_walks": 5,
+  "walk_len": 30,
+  "window": 5,
+  "n_trees": 200,
+  "min_samples_leaf": 5,
+  "max_pathway_genes": null,
+  "training_positives": 39448,
+  "training_negatives": 39448,
+  "nodes": 84417,
+  "directed_edges": 7690684,
+  "excluded_from_training": "October test pairs and their negatives"
+}

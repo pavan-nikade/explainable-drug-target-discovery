@@ -1,0 +1,12 @@
+{
+  "raw_feb/chem_disease.csv": "Thu Jan 29 12:56:56 EST 2026",
+  "raw_feb/chem_gene.csv": "Thu Feb 26 11:42:36 EST 2026",
+  "raw_feb/disease_pathway.csv": "Thu Feb 26 11:36:27 EST 2026",
+  "raw_feb/gene_disease.csv": "Thu Jan 29 12:59:55 EST 2026",
+  "raw_feb/gene_pathway.csv": "Thu Feb 26 11:36:35 EST 2026",
+  "raw_oct/CTD_chem_gene_ixns.csv": "Thu Oct 29 12:43:06 EDT 2026",
+  "raw_oct/CTD_curated_chemicals_diseases.csv": "Thu Oct 29 12:42:31 EDT 2026",
+  "raw_oct/CTD_curated_genes_diseases.csv": "Thu Oct 29 12:45:41 EDT 2026",
+  "raw_oct/CTD_diseases_pathways.csv": "Thu Oct 29 12:36:38 EDT 2026",
+  "raw_oct/CTD_genes_pathways.csv": "Thu Oct 29 12:36:46 EDT 2026"
+}

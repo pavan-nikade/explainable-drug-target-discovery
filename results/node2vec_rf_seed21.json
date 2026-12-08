@@ -1,0 +1,63 @@
+{
+  "model": "Node2Vec (uniform walks) + Random Forest",
+  "config": {
+    "dim": 64,
+    "num_walks": 5,
+    "walk_len": 30,
+    "window": 5,
+    "w2v_epochs": 1,
+    "n_trees": 200,
+    "seed": 21,
+    "include_train_pairs": false
+  },
+  "test": {
+    "r1": {
+      "n_pos": 416,
+      "n_neg": 416,
+      "auroc": 0.8909,
+      "auprc": 0.9056,
+      "warm_auroc": 0.8961
+    },
+    "r10": {
+      "n_pos": 416,
+      "n_neg": 4160,
+      "auroc": 0.8864,
+      "auprc": 0.5852,
+      "warm_auroc": 0.8909
+    },
+    "r100": {
+      "n_pos": 416,
+      "n_neg": 41600,
+      "auroc": 0.8847,
+      "auprc": 0.2285,
+      "warm_auroc": 0.8879
+    }
+  },
+  "seconds": 227.5,
+  "degree_baseline": [
+    {
+      "neg_ratio": 1,
+      "n_pos": 416,
+      "n_neg": 416,
+      "auroc": 0.7851,
+      "auprc": 0.8145,
+      "warm_auroc": 0.8857
+    },
+    {
+      "neg_ratio": 10,
+      "n_pos": 416,
+      "n_neg": 4160,
+      "auroc": 0.7862,
+      "auprc": 0.3767,
+      "warm_auroc": 0.8881
+    },
+    {
+      "neg_ratio": 100,
+      "n_pos": 416,
+      "n_neg": 41600,
+      "auroc": 0.7862,
+      "auprc": 0.068,
+      "warm_auroc": 0.8879
+    }
+  ]
+}

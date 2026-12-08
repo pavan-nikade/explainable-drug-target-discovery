@@ -1,0 +1,32 @@
+{
+  "model": "Node2Vec (uniform walks) + Random Forest",
+  "config": {
+    "seed": 55,
+    "include_train_pairs": false,
+    "max_pathway_genes": null
+  },
+  "source": "Metrics transcribed from the terminal output of the current script (graph 84443 nodes, 7690684 directed edges). The original run file was not saved, so this is not script output.",
+  "test": {
+    "r1": {
+      "n_pos": 416,
+      "n_neg": 416,
+      "auroc": 0.885,
+      "auprc": 0.8968,
+      "warm_auroc": 0.886
+    },
+    "r10": {
+      "n_pos": 416,
+      "n_neg": 4160,
+      "auroc": 0.8825,
+      "auprc": 0.5401,
+      "warm_auroc": 0.8817
+    },
+    "r100": {
+      "n_pos": 416,
+      "n_neg": 41600,
+      "auroc": 0.8837,
+      "auprc": 0.1951,
+      "warm_auroc": 0.8845
+    }
+  }
+}

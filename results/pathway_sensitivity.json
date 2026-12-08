@@ -1,0 +1,8 @@
+{
+  "pairs_with_indirect_evidence": 334,
+  "p90_genes": 124.0,
+  "p95_genes": 199.9000000000001,
+  "top3_identical_A_vs_B": 1.0,
+  "top3_identical_A_vs_C": 0.9641,
+  "pairs_with_no_evidence_left_under_C": 4
+}
