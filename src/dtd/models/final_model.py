@@ -20,18 +20,20 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-from gensim.models import Word2Vec
-from sklearn.ensemble import RandomForestClassifier
 
 from dtd.graph.common import DISEASE, DRUG, Index, load_message_edges, read_pairs
-from dtd.models.node2vec_rf import drop_large_pathways, random_walks
-from dtd.split.temporal import sample_negatives
 
 
 def train_final(feb_dir: Path, split_dir: Path, out_dir: Path, *, seed: int = 13,
                 dim: int = 64, num_walks: int = 5, walk_len: int = 30, window: int = 5,
                 n_trees: int = 200, min_samples_leaf: int = 5,
                 max_pathway_genes: int | None = None) -> dict:
+    from gensim.models import Word2Vec
+    from sklearn.ensemble import RandomForestClassifier
+
+    from dtd.models.node2vec_rf import drop_large_pathways, random_walks
+    from dtd.split.temporal import sample_negatives
+
     t0 = time.time()
     rng = np.random.default_rng(seed)
     out_dir.mkdir(parents=True, exist_ok=True)
