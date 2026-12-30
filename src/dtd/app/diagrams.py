@@ -7,7 +7,7 @@ import html
 from dtd.evidence.paths import Path_
 
 
-def _truncate(text: str, limit: int = 38) -> str:
+def _truncate(text: str, limit: int = 28) -> str:
     if len(text) <= limit:
         return text
     return text[: limit - 3].rstrip() + "..."
@@ -24,15 +24,15 @@ def confidence_label(top_percent_for_drug: float, score: float) -> tuple[str, st
 
 def _step_box(num: str, kind: str, label: str, border: str, bg: str, tag_color: str) -> str:
     full = html.escape(label, quote=True)
-    short = html.escape(_truncate(label, 42))
+    short = html.escape(_truncate(label, 28))
     return (
-        f'<div title="{full}" style="flex:1 1 0;min-width:110px;background:{bg};'
-        f'border:1.5px solid {border};border-radius:10px;padding:12px 10px;'
-        f'display:flex;flex-direction:column;justify-content:center;gap:6px;">'
-        f'<div style="font-size:10px;font-weight:700;letter-spacing:0.08em;'
-        f'color:{tag_color};text-transform:uppercase;">{num} &nbsp; {kind}</div>'
-        f'<div style="font-size:12.5px;font-weight:600;color:#F8FAFC;line-height:1.3;'
-        f'word-break:break-word;">{short}</div>'
+        f'<div title="{full}" style="flex:1 1 0;min-width:0;background:{bg};'
+        f'border:1.5px solid {border};border-radius:10px;padding:10px 8px;'
+        f'display:flex;flex-direction:column;justify-content:center;gap:5px;">'
+        f'<div style="font-size:9.5px;font-weight:700;letter-spacing:0.06em;'
+        f'color:{tag_color};text-transform:uppercase;white-space:nowrap;">{num} &nbsp; {kind}</div>'
+        f'<div style="font-size:11.5px;font-weight:600;color:#F8FAFC;line-height:1.25;'
+        f'overflow-wrap:anywhere;">{short}</div>'
         f'</div>'
     )
 
@@ -41,12 +41,12 @@ def _arrow(label: str) -> str:
     lbl = html.escape(label)
     return (
         '<div style="display:flex;flex-direction:column;align-items:center;'
-        'justify-content:center;min-width:58px;padding:0 2px;flex-shrink:0;">'
-        f'<div style="font-size:9.5px;color:#94A3B8;margin-bottom:3px;white-space:nowrap;">{lbl}</div>'
+        'justify-content:center;min-width:44px;padding:0 2px;flex-shrink:0;">'
+        f'<div style="font-size:9px;color:#94A3B8;margin-bottom:3px;white-space:nowrap;">{lbl}</div>'
         '<div style="display:flex;align-items:center;width:100%;">'
         '<div style="height:2px;flex:1;background:#475569;"></div>'
-        '<div style="width:0;height:0;border-top:5px solid transparent;'
-        'border-bottom:5px solid transparent;border-left:7px solid #64748B;"></div>'
+        '<div style="width:0;height:0;border-top:4px solid transparent;'
+        'border-bottom:4px solid transparent;border-left:6px solid #64748B;"></div>'
         '</div>'
         '</div>'
     )
