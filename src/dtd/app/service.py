@@ -82,11 +82,15 @@ def predict(state: AppState, drug_id: str, top_k: int = 20, hide_known: bool = T
         allowed = {n for p in paths for n in p.names} | {drug_name, dis_name}
         out.append({
             "rank": r["rank"],
+            "drug": drug_name,
             "disease": dis_name,
             "disease_id": raw_dis,
             "score": round(r["score"], 3),
             "top_percent_for_drug": round(100 * (1 - r["within_drug_percentile"]), 2),
             "degree_baseline_percentile": round(100 * r["degree_baseline_percentile"], 1),
+            "degree_baseline_top_percent": round(100 * (1 - r["degree_baseline_percentile"]), 2),
+            "known_in_february": ("X:" + raw_dis) in state.known.get(drug_id, set()),
+            "paths": paths,
             "direct_links": sum(p.kind == "direct" for p in paths),
             "gene_pathway_routes": sum(p.kind == "indirect" for p in paths),
             "explanation": text,
@@ -152,18 +156,106 @@ def disease_choices(state: AppState, drug_id: str) -> dict[str, str]:
     return dict(sorted(out.items()))
 
 
+def supporting_pathways(paths: list, pathway_size: dict[str, int] | None = None, limit: int = 6) -> list[str]:
+    """Return unique pathway names ordered by specificity (fewest genes first)."""
+    indirect = [p for p in paths if p.kind == "indirect"]
+    if not indirect:
+        return []
+    name_of = {p.ids[2]: p.names[2] for p in indirect}
+    pw_ids = list(name_of)
+    if pathway_size:
+        pw_ids.sort(key=lambda pid: (pathway_size.get(pid, 10**9), name_of[pid]))
+    else:
+        pw_ids.sort(key=lambda pid: name_of[pid])
+    return [name_of[pid] for pid in pw_ids[:limit]]
+
+
+def pick_representative_path(paths: list, pathway_size: dict[str, int] | None = None):
+    """Return the most informative path (preferring the most specific indirect pathway)."""
+    if not paths:
+        return None
+    indirect = [p for p in paths if p.kind == "indirect"]
+    if indirect:
+        if pathway_size:
+            return min(indirect, key=lambda p: (pathway_size.get(p.ids[2], 10**9), p.names[2], p.names[1]))
+        return indirect[0]
+    return paths[0]
+
+
 def path_dot(path) -> str:
     """Graphviz source for one evidence path, colour-coded by node type."""
     colours = {"drug": "#dbeafe", "gene": "#dcfce7", "pathway": "#fef9c3", "disease": "#fee2e2"}
     kinds = ["drug", "gene", "disease"] if path.kind == "direct" else ["drug", "gene", "pathway", "disease"]
-    hop_labels = ["drug-gene", "gene-disease"] if path.kind == "direct" else ["drug-gene", "gene-pathway", "pathway-disease"]
-    lines = ['digraph G {', 'rankdir=LR;', 'node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11];',
-             'edge [fontname="Helvetica" fontsize=9 color="#64748b"];']
+    hop_labels = ["interacts with", "associated with"] if path.kind == "direct" else ["interacts with", "participates in", "associated with"]
+    lines = [
+        'digraph G {',
+        'bgcolor="transparent";',
+        'rankdir=LR;',
+        'node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=11 fontcolor="#0f172a"];',
+        'edge [fontname="Helvetica" fontsize=9 color="#64748b" fontcolor="#94a3b8"];',
+    ]
     import textwrap
     for i, (kind, name) in enumerate(zip(kinds, path.names)):
         wrapped = textwrap.fill(name.replace('"', "'"), width=18).replace("\n", "\\n")
         lines.append(f'n{i} [label="{wrapped}\\n({kind})" fillcolor="{colours[kind]}"];')
     for i, hop in enumerate(hop_labels):
         lines.append(f'n{i} -> n{i + 1} [label="{hop}"];')
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def multi_path_dot(paths: list, pathway_size: dict[str, int] | None = None, max_paths: int = 8) -> str:
+    """Graphviz subgraph combining up to max_paths diverse evidence paths."""
+    import textwrap
+
+    if not paths:
+        return 'digraph G { bgcolor="transparent"; }'
+
+    direct = [p for p in paths if p.kind == "direct"]
+    indirect = [p for p in paths if p.kind == "indirect"]
+    if pathway_size and indirect:
+        indirect = sorted(indirect, key=lambda p: (pathway_size.get(p.ids[2], 10**9), p.names[2], p.names[1]))
+    chosen = direct[: max(2, max_paths // 2)] + indirect
+    chosen = chosen[:max_paths]
+
+    colours = {"drug": "#dbeafe", "gene": "#dcfce7", "pathway": "#fef9c3", "disease": "#fee2e2"}
+    nodes: dict[tuple[str, str], tuple[str, str]] = {}
+    edges: set[tuple[str, str, str]] = set()
+
+    def ensure_node(kind: str, raw_id: str, label: str) -> str:
+        k = (kind, raw_id)
+        if k not in nodes:
+            nid = f"{kind}_{len(nodes)}"
+            wrapped = textwrap.fill(label.replace('"', "'"), width=20).replace("\n", "\\n")
+            nodes[k] = (nid, f'{nid} [label="{wrapped}\\n({kind})" fillcolor="{colours[kind]}"];')
+        return nodes[k][0]
+
+    for p in chosen:
+        if p.kind == "direct":
+            d_n = ensure_node("drug", p.ids[0], p.names[0])
+            g_n = ensure_node("gene", p.ids[1], p.names[1])
+            x_n = ensure_node("disease", p.ids[2], p.names[2])
+            edges.add((d_n, g_n, "interacts with"))
+            edges.add((g_n, x_n, "associated with"))
+        else:
+            d_n = ensure_node("drug", p.ids[0], p.names[0])
+            g_n = ensure_node("gene", p.ids[1], p.names[1])
+            pw_n = ensure_node("pathway", p.ids[2], p.names[2])
+            x_n = ensure_node("disease", p.ids[3], p.names[3])
+            edges.add((d_n, g_n, "interacts with"))
+            edges.add((g_n, pw_n, "participates in"))
+            edges.add((pw_n, x_n, "associated with"))
+
+    lines = [
+        'digraph G {',
+        'bgcolor="transparent";',
+        'rankdir=LR;',
+        'node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=10 fontcolor="#0f172a"];',
+        'edge [fontname="Helvetica" fontsize=9 color="#64748b" fontcolor="#94a3b8"];',
+    ]
+    for _, decl in nodes.values():
+        lines.append(decl)
+    for src, dst, lbl in sorted(edges):
+        lines.append(f'{src} -> {dst} [label="{lbl}"];')
     lines.append("}")
     return "\n".join(lines)
